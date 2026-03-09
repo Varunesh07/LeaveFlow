@@ -1,0 +1,123 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  HR
+  MANAGER
+  EMPLOYEE
+}
+
+enum LeaveType {
+  VACATION
+  EMERGENCY
+}
+
+enum LeaveStatus {
+  PENDING_MANAGER
+  PENDING_HR
+  APPROVED
+  REJECTED
+  RETURNED
+}
+
+enum ApprovalDecision {
+  SUBMITTED
+  RESUBMITTED
+  APPROVED
+  REJECTED
+  RETURNED
+}
+
+model User {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  email         String   @unique
+  password_hash String
+  role          Role
+  manager_id    String?  @db.Uuid
+  created_at    DateTime @default(now())
+
+  manager         User?           @relation("UserHierarchy", fields: [manager_id], references: [id])
+  subordinates    User[]          @relation("UserHierarchy")
+  leave_requests  LeaveRequest[]  @relation("EmployeeLeaves")
+  approval_events ApprovalEvent[] @relation("ActorEvents")
+  signatures      Signature[]     @relation("UserSignatures")
+  leave_balances  LeaveBalance[]  @relation("UserBalances")
+}
+
+model LeaveRequest {
+  id                       String      @id @default(uuid()) @db.Uuid
+  employee_id              String      @db.Uuid
+  type                     LeaveType
+  start_date               DateTime    @db.Date
+  end_date                 DateTime    @db.Date
+  reason                   String
+  status                   LeaveStatus @default(PENDING_MANAGER)
+  current_document_version Int         @default(0)
+  created_at               DateTime    @default(now())
+  updated_at               DateTime    @updatedAt
+
+  employee        User            @relation("EmployeeLeaves", fields: [employee_id], references: [id])
+  documents       Document[]
+  signatures      Signature[]
+  approval_events ApprovalEvent[]
+}
+
+model Document {
+  id          String   @id @default(uuid()) @db.Uuid
+  request_id  String   @db.Uuid
+  version     Int
+  filename    String
+  uploaded_at DateTime @default(now())
+
+  request    LeaveRequest @relation(fields: [request_id], references: [id])
+  signatures Signature[]
+
+  @@unique([request_id, version])
+}
+
+model Signature {
+  id                 String   @id @default(uuid()) @db.Uuid
+  request_id         String   @db.Uuid
+  document_version   Int
+  signer_id          String   @db.Uuid
+  signature_filename String
+  is_valid           Boolean  @default(true)
+  signed_at          DateTime @default(now())
+
+  request  LeaveRequest @relation(fields: [request_id], references: [id])
+  document Document     @relation(fields: [request_id, document_version], references: [request_id, version])
+  signer   User         @relation("UserSignatures", fields: [signer_id], references: [id])
+}
+
+model ApprovalEvent {
+  id         String           @id @default(uuid()) @db.Uuid
+  request_id String           @db.Uuid
+  actor_id   String           @db.Uuid
+  decision   ApprovalDecision
+  comment    String?
+  created_at DateTime         @default(now())
+
+  request LeaveRequest @relation(fields: [request_id], references: [id])
+  actor   User         @relation("ActorEvents", fields: [actor_id], references: [id])
+}
+
+model LeaveBalance {
+  id              String @id @default(uuid()) @db.Uuid
+  employee_id     String @db.Uuid
+  year            Int
+  total_allocated Int
+  total_used      Int    @default(0)
+
+  employee User @relation("UserBalances", fields: [employee_id], references: [id])
+
+  @@unique([employee_id, year])
+}
