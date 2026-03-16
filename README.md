@@ -1,98 +1,117 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# LeaveFlow
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A role-based leave request management system built with NestJS and PostgreSQL. Supports a hierarchical approval workflow where requests flow from employee → manager → HR, with document and signature uploads for emergency leaves.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tech Stack
 
-## Description
+- **Framework:** NestJS (TypeScript)
+- **Database:** PostgreSQL (Docker)
+- **ORM:** Prisma
+- **Auth:** JWT + Passport
+- **File Uploads:** Multer
+- **API Docs:** Swagger
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Features
 
-## Project setup
+- JWT authentication with role-based access control (Employee, Manager, HR)
+- Hierarchical approval workflow (Employee → Manager → HR)
+- Top-level managers skip manager phase and go directly to HR
+- Emergency leaves require document and signature uploads
+- Full approval history log via approval events
+- Leave balance tracking per employee per year
+- Static file serving for uploaded documents and signatures
 
+## Prerequisites
+
+- Node.js
+- Docker Desktop (for PostgreSQL)
+
+## Getting Started
+
+**1. Clone the repository**
 ```bash
-$ npm install
+git clone https://github.com/Varunesh07/LeaveFlow.git
+cd LeaveFlow
 ```
 
-## Compile and run the project
-
+**2. Install dependencies**
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+**3. Set up environment variables**
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+Create a `.env` file in the root:
+```env
+DATABASE_URL="postgresql://your_user:your_password@localhost:5432/leaveRequestdb"
+JWT_SECRET="your_secret_key"
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
+**4. Start PostgreSQL with Docker**
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+docker-compose up -d
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+**5. Run database migrations**
+```bash
+npx prisma migrate dev
+```
 
-## Resources
+**6. Seed the database**
+```bash
+npx prisma db seed
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+**7. Start the server**
+```bash
+npm run start:dev
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+API will be running at `http://localhost:3000`
+Swagger docs at `http://localhost:3000/api`
 
-## Support
+## Project Structure
+```
+src/
+├── prisma/          # Prisma service and module
+├── auth/            # Authentication (login, JWT strategy)
+├── users/           # Users module
+├── requests/        # Leave requests module
+└── common/          # Guards, decorators, filters
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## API Endpoints
 
-## Stay in touch
+### Auth
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/auth/login` | Login and get JWT token |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Users
+| Method | Endpoint | Access |
+|--------|----------|--------|
+| GET | `/users` | HR, Manager |
+| GET | `/users/:id` | All roles (scoped) |
 
-## License
+### Requests
+| Method | Endpoint | Access |
+|--------|----------|--------|
+| POST | `/requests` | All roles |
+| GET | `/requests` | All roles (scoped) |
+| GET | `/requests/:id` | All roles (scoped) |
+| PATCH | `/requests/:id` | Employee (when RETURNED) |
+| PATCH | `/requests/:id/manager` | Manager |
+| PATCH | `/requests/:id/hr` | HR |
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Seeded Test Accounts
+
+All accounts use password: `password123`
+
+| Email | Role |
+|-------|------|
+| c1@company.com | Top Level Manager |
+| b1@company.com | Mid Level Manager |
+| a1@company.com | Low Level Manager |
+| emp1@company.com | Employee |
+| hr1@company.com | HR |
+
