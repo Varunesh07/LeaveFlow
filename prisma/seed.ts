@@ -384,31 +384,16 @@ async function main() {
   });
 
   // ─── 4. REJECTED ──────────────────────────────────────────────────
+  // ─── 4. REJECTED ──────────────────────────────────────────────────
   const req4 = await prisma.leaveRequest.create({
     data: {
       employee_id: emp4.id,
-      type: LeaveType.EMERGENCY,
+      type: LeaveType.VACATION,
       start_date: new Date('2026-04-10'),
       end_date: new Date('2026-04-12'),
       reason: 'Medical emergency',
       status: LeaveStatus.REJECTED,
-      current_document_version: 1,
-    },
-  });
-  await prisma.document.create({
-    data: {
-      request_id: req4.id,
-      version: 1,
-      filename: 'uploads/documents/emp4_medical.pdf',
-    },
-  });
-  await prisma.signature.create({
-    data: {
-      request_id: req4.id,
-      document_version: 1,
-      signer_id: emp4.id,
-      signature_filename: 'uploads/signatures/emp4_sig_v1.png',
-      is_valid: true,
+      current_document_version: 0,
     },
   });
   await prisma.approvalEvent.createMany({
@@ -435,31 +420,16 @@ async function main() {
   });
 
   // ─── 5. RETURNED ──────────────────────────────────────────────────
+  // ─── 5. RETURNED ──────────────────────────────────────────────────
   const req5 = await prisma.leaveRequest.create({
     data: {
       employee_id: emp5.id,
-      type: LeaveType.EMERGENCY,
+      type: LeaveType.VACATION,
       start_date: new Date('2026-08-01'),
       end_date: new Date('2026-08-03'),
       reason: 'Family emergency',
       status: LeaveStatus.RETURNED,
-      current_document_version: 1,
-    },
-  });
-  await prisma.document.create({
-    data: {
-      request_id: req5.id,
-      version: 1,
-      filename: 'uploads/documents/emp5_emergency.pdf',
-    },
-  });
-  await prisma.signature.create({
-    data: {
-      request_id: req5.id,
-      document_version: 1,
-      signer_id: emp5.id,
-      signature_filename: 'uploads/signatures/emp5_sig_v1.png',
-      is_valid: true,
+      current_document_version: 0,
     },
   });
   await prisma.approvalEvent.createMany({
@@ -480,47 +450,16 @@ async function main() {
   });
 
   // ─── 6. RESUBMITTED AFTER RETURNED ───────────────────────────────
+  // ─── 6. RESUBMITTED AFTER RETURNED ───────────────────────────────
   const req6 = await prisma.leaveRequest.create({
     data: {
       employee_id: emp6.id,
-      type: LeaveType.EMERGENCY,
+      type: LeaveType.VACATION,
       start_date: new Date('2026-09-05'),
       end_date: new Date('2026-09-07'),
       reason: 'Hospitalization',
       status: LeaveStatus.PENDING_MANAGER,
-      current_document_version: 2,
-    },
-  });
-  await prisma.document.create({
-    data: {
-      request_id: req6.id,
-      version: 1,
-      filename: 'uploads/documents/emp6_hospital_v1.pdf',
-    },
-  });
-  await prisma.signature.create({
-    data: {
-      request_id: req6.id,
-      document_version: 1,
-      signer_id: emp6.id,
-      signature_filename: 'uploads/signatures/emp6_sig_v1.png',
-      is_valid: false,
-    },
-  });
-  await prisma.document.create({
-    data: {
-      request_id: req6.id,
-      version: 2,
-      filename: 'uploads/documents/emp6_hospital_v2.pdf',
-    },
-  });
-  await prisma.signature.create({
-    data: {
-      request_id: req6.id,
-      document_version: 2,
-      signer_id: emp6.id,
-      signature_filename: 'uploads/signatures/emp6_sig_v2.png',
-      is_valid: true,
+      current_document_version: 0,
     },
   });
   await prisma.approvalEvent.createMany({
